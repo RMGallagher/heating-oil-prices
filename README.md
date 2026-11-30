@@ -46,7 +46,8 @@ last-updated date.
 
 - [x] Step 1: scraper (`scrape.py`), all six sellers working
 - [x] Step 2: manual backfill prices (`source=manual` rows)
-- [ ] Step 3: EIA + Wayback backfill
+- [x] Step 3: EIA (`update_eia.py` -> `data/eia_pa.csv`) + Wayback
+  backfill (`backfill_wayback.py`, `source=archive` rows)
 - [ ] Step 4: page
 - [ ] Step 5: GitHub Action (daily cron; run fails after 3 straight
   failed days per seller so GitHub emails) + enable Pages; confirm
