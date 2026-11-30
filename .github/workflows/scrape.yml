@@ -1,0 +1,58 @@
+name: Scrape prices
+
+on:
+  schedule:
+    # 15:17 UTC = 10:17 EST / 11:17 EDT (off the hour; GitHub delays
+    # top-of-hour runs). Dealers post their daily price by mid-morning.
+    - cron: "17 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Update EIA benchmark
+        # EIA hiccups shouldn't block seller prices
+        continue-on-error: true
+        run: python3 update_eia.py
+
+      - name: Scrape sellers
+        id: scrape
+        # Exit code 1 = a seller has failed 3+ days in a row. Record it,
+        # commit the data anyway, then fail the job at the end.
+        run: |
+          set +e
+          python3 scrape.py
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data changes"
+          else
+            git commit -m "Daily price update $(TZ=America/New_York date +%F)"
+            git pull --rebase
+            git push
+          fi
+
+      - name: Fail if a seller is broken
+        if: steps.scrape.outputs.rc != '0'
+        run: |
+          echo "::error::A seller scraper has failed 3+ days in a row; see data/status.json"
+          exit 1

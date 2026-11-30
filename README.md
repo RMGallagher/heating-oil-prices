@@ -49,6 +49,8 @@ last-updated date.
 - [x] Step 2: manual backfill prices (`source=manual` rows)
 - [x] Step 3: EIA (`update_eia.py` -> `data/eia_pa.csv`)
 - [x] Step 4: page (`index.html`)
-- [ ] Step 5: GitHub Action (daily cron; run fails after 3 straight
-  failed days per seller so GitHub emails) + enable Pages; confirm
-  failure-email notifications are on in GitHub settings
+- [x] Step 5: `.github/workflows/scrape.yml` (daily 15:17 UTC; fails after
+  3 straight failed days per seller so GitHub emails) and
+  `.github/workflows/pages.yml` (deploys on push and after each scrape)
+
+Live site: https://rmgallagher.github.io/heating-oil-prices/
