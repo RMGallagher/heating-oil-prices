@@ -45,7 +45,9 @@ last-updated date.
 ## Status
 
 - [x] Step 1: scraper (`scrape.py`), all six sellers working
-- [ ] Step 2: manual backfill prices
+- [x] Step 2: manual backfill prices (`source=manual` rows)
 - [ ] Step 3: EIA + Wayback backfill
 - [ ] Step 4: page
-- [ ] Step 5: GitHub Action + Pages
+- [ ] Step 5: GitHub Action (daily cron; run fails after 3 straight
+  failed days per seller so GitHub emails) + enable Pages; confirm
+  failure-email notifications are on in GitHub settings
