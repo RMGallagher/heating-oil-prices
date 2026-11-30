@@ -44,4 +44,8 @@ last-updated date.
 
 ## Status
 
-Planning complete; implementation not started.
+- [x] Step 1: scraper (`scrape.py`), all six sellers working
+- [ ] Step 2: manual backfill prices
+- [ ] Step 3: EIA + Wayback backfill
+- [ ] Step 4: page
+- [ ] Step 5: GitHub Action + Pages
