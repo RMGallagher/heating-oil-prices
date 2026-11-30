@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heating Oil Prices · Zionsville 18092</title>
+<meta name="description" content="Daily 150-gallon heating oil prices from six dealers delivering to Zionsville, PA.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3C16 3 6 15 6 21a10 10 0 0 0 20 0C26 15 16 3 16 3z' fill='%23257de0'/></svg>">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --ring: rgba(11,11,11,0.10);
+  --good: #006c10;
+  --bad: #b3261e;
+  --hi: #eef5fd;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  --s4: #f2a600; --s5: #ee7fac; --s6: #008a17;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --ring: rgba(255,255,255,0.10);
+    --good: #53c556;
+    --bad: #f2827b;
+    --hi: #1d2a3a;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888;
+    --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 16px 12px 40px; }
+h1 { font-size: 1.15rem; margin: 0 0 2px; }
+.sub { color: var(--ink-2); font-size: .85rem; margin: 0 0 14px; }
+.card {
+  background: var(--surface); border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--ring); padding: 14px; margin-bottom: 14px;
+}
+/* banner */
+.banner .label { color: var(--ink-2); font-size: .85rem; }
+.banner .hero { font-size: 2.6rem; font-weight: 600; line-height: 1.1; }
+.banner .who { font-size: 1.05rem; font-weight: 600; }
+.banner .vs { font-size: .9rem; margin-top: 4px; }
+.banner .vs.below { color: var(--good); }
+.banner .vs.above { color: var(--bad); }
+.banner .runner { color: var(--ink-2); font-size: .85rem; margin-top: 6px; }
+/* controls */
+.row { display: flex; align-items: center; justify-content: space-between;
+       gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.row h2 { font-size: 1rem; margin: 0; }
+.seg { display: inline-flex; border-radius: 8px; box-shadow: 0 0 0 1px var(--axis); overflow: hidden; }
+.seg button {
+  font: inherit; font-size: .85rem; border: 0; padding: 5px 12px;
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); font-weight: 600; }
+.range { font-size: .85rem; color: var(--ink-2); }
+.range select { font: inherit; font-size: .85rem; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--axis); border-radius: 6px; padding: 3px 6px; margin-left: 4px; }
+/* legend */
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .8rem;
+          color: var(--ink-2); margin: 4px 0 6px; padding: 0; list-style: none; }
+.legend li { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.key { display: inline-block; width: 14px; height: 0; border-top: 2px solid; border-radius: 1px; }
+.key.dash { border-top-style: dashed; }
+.legend b { color: var(--ink); font-weight: 600; }
+/* chart */
+.chart-wrap { position: relative; touch-action: pan-y; }
+svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+svg.chart:focus { outline: none; }
+svg.chart:focus-visible { outline: 2px solid var(--s1); outline-offset: 4px; border-radius: 4px; }
+.tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.tip {
+  position: absolute; top: 0; pointer-events: none; background: var(--surface);
+  box-shadow: 0 0 0 1px var(--ring), 0 4px 14px rgba(0,0,0,.15);
+  border-radius: 8px; padding: 6px 9px; font-size: .78rem; min-width: 150px;
+  display: none; z-index: 2;
+}
+.tip .d { color: var(--ink-2); margin-bottom: 3px; }
+.tip .r { display: flex; align-items: center; gap: 6px; }
+.tip .r strong { font-variant-numeric: tabular-nums; min-width: 3.4em; }
+.tip .r span.n { color: var(--ink-2); }
+.tip .r em { color: var(--ink-2); font-style: normal; font-size: .72rem; }
+.note { color: var(--ink-2); font-size: .78rem; margin: 6px 0 0; }
+/* table */
+table { width: 100%; border-collapse: collapse; font-size: .8rem;
+        font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 2px; text-align: right; border-bottom: 1px solid var(--grid); }
+th { color: var(--ink-2); font-weight: 600; font-size: .72rem; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+td.min { font-weight: 700; background: var(--hi); border-radius: 4px; }
+td.min::after { content: "▼"; font-size: .55rem; vertical-align: 1px; margin-left: 1px; }
+td.pa { color: var(--ink-2); }
+td.src { color: var(--ink-2); }
+th .k { display: block; margin: 0 0 3px auto; width: 12px; border-top: 2px solid; }
+.tbl-more { margin-top: 8px; }
+.tbl-more button { font: inherit; font-size: .85rem; background: none; border: 0;
+                   color: var(--s1); cursor: pointer; padding: 4px 0; }
+/* sellers */
+.sellers { list-style: none; margin: 0; padding: 0; font-size: .85rem; }
+.sellers li { display: flex; justify-content: space-between; gap: 8px;
+              padding: 6px 0; border-bottom: 1px solid var(--grid); }
+.sellers li:last-child { border-bottom: 0; }
+.sellers a { color: var(--ink); }
+.sellers .st { color: var(--ink-2); text-align: right; }
+.sellers .st.stale { color: var(--bad); }
+footer { color: var(--ink-2); font-size: .75rem; }
+footer a { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Heating Oil Prices</h1>
+  <p class="sub">150-gallon price, dealers delivering to Zionsville, PA 18092</p>
+
+  <section class="card banner" id="banner" aria-live="polite">Loading…</section>
+
+  <section class="card">
+    <div class="row">
+      <h2 id="chart-title">Weekly average</h2>
+      <div class="seg" role="group" aria-label="Time grouping">
+        <button type="button" data-mode="day" aria-pressed="false">Daily</button>
+        <button type="button" data-mode="week" aria-pressed="true">Weekly</button>
+        <button type="button" data-mode="month" aria-pressed="false">Monthly</button>
+      </div>
+    </div>
+    <div class="row">
+      <label class="range">Show
+        <select id="range">
+          <option value="45">45 days</option>
+          <option value="91">3 months</option>
+          <option value="182">6 months</option>
+          <option value="365">12 months</option>
+          <option value="730">2 years</option>
+          <option value="all">All</option>
+        </select>
+      </label>
+    </div>
+    <ul class="legend" id="legend"></ul>
+    <div class="chart-wrap" id="chart-wrap">
+      <svg class="chart" id="chart" tabindex="0" role="img" aria-label="Price chart"></svg>
+      <div class="tip" id="tip"></div>
+    </div>
+    <p class="note">Dashed line: EIA Pennsylvania residential average
+      (published Oct–Mar only).</p>
+  </section>
+
+  <section class="card">
+    <div class="row"><h2 id="table-title">By week</h2></div>
+    <div id="table"></div>
+    <div class="tbl-more" id="tbl-more"></div>
+  </section>
+
+  <section class="card">
+    <div class="row"><h2>Sellers</h2></div>
+    <ul class="sellers" id="sellers"></ul>
+  </section>
+
+  <footer>
+    Prices are scraped daily from each dealer's website; they are cash/online
+    prices for a 150-gallon delivery and exclude fees and discounts.
+    PA average: <a href="https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=W_EPD2F_PRS_SPA_DPG&f=W">U.S. EIA</a>.
+    Source &amp; data: <a href="https://github.com/RMGallagher/heating-oil-prices">GitHub</a>.
+  </footer>
+</main>
+
+<script>
+"use strict";
+const SELLERS = [   // fixed order = fixed color slot
+  { id: "green_acres",     name: "Green Acres",     short: "GA" },
+  { id: "victory",         name: "Victory",         short: "Vic" },
+  { id: "harned_durham",   name: "Harned Durham",   short: "HD" },
+  { id: "oil_discounters", name: "Oil Discounters", short: "OD" },
+  { id: "greenworks",      name: "GreenWorks",      short: "GW" },
+  { id: "reichenbachs",    name: "Reichenbach's",   short: "Rb" },
+];
+SELLERS.forEach((s, i) => s.color = `var(--s${i + 1})`);
+const PA = { id: "pa", name: "PA average (EIA)", short: "PA" };
+const SRC_RANK = { scrape: 0, manual: 1, archive: 2 };
+const DAY = 86400000;
+const MODES = {
+  day:   { hash: "#daily",   title: "Daily",           table: "By day",   col: "Date",    range: "45",  gap: 10 },
+  week:  { hash: "",         title: "Weekly average",  table: "By week",  col: "Week of", range: "91",  gap: 15 },
+  month: { hash: "#monthly", title: "Monthly average", table: "By month", col: "Month",   range: "365", gap: 45 },
+};
+let MODE = Object.keys(MODES).find(m => MODES[m].hash && MODES[m].hash === location.hash) || "week";
+let RANGE = MODES[MODE].range, TABLE_ROWS = 12;
+let DATA;
+
+/* ---------- utils ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { f += '"'; i++; }
+      else if (c === '"') q = false;
+      else f += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f); rows.push(row); row = []; f = ""; }
+    else if (c !== "\r") f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const [head, ...body] = rows;
+  return body.filter(r => r.length === head.length)
+             .map(r => Object.fromEntries(head.map((h, i) => [h, r[i]])));
+}
+const t = iso => Date.parse(iso + "T12:00:00Z");
+const iso = ms => new Date(ms).toISOString().slice(0, 10);
+function monday(isoDate) {
+  const d = new Date(t(isoDate)); const wd = (d.getUTCDay() + 6) % 7;
+  return iso(d.getTime() - wd * DAY);
+}
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+const longDate = s => `${MON[+s.slice(5, 7) - 1]} ${+s.slice(8, 10)}, ${s.slice(0, 4)}`;
+const money = v => "$" + v.toFixed(3);
+const el = (tag, attrs = {}, text) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+};
+const svgEl = (tag, attrs = {}) => {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  return e;
+};
+
+/* ---------- data shaping ---------- */
+// daily[seller][date] = {price, source, note}: best source per day
+function buildDaily(rows) {
+  const daily = Object.fromEntries(SELLERS.map(s => [s.id, {}]));
+  for (const r of rows) {
+    if (!daily[r.seller]) continue;
+    const cur = daily[r.seller][r.date];
+    if (!cur || SRC_RANK[r.source] < SRC_RANK[cur.source])
+      daily[r.seller][r.date] = { price: +r.price, source: r.source, note: r.note };
+  }
+  return daily;
+}
+// bucket key (iso date the point is plotted at) for current MODE
+const bucket = d => MODE === "week" ? monday(d) : MODE === "month" ? d.slice(0, 7) + "-15" : d;
+function todayIso() { return iso(Date.now()); }
+function windowStart() {
+  if (RANGE === "all") return "0000-00-00";
+  const s = iso(Date.now() - (+RANGE) * DAY);
+  return MODE === "month" ? s.slice(0, 7) + "-01" : MODE === "week" ? monday(s) : s;
+}
+// series point list for current MODE: {x (iso), v, archived, approx}
+function seriesPoints(byDate) {
+  const ws = windowStart();
+  const dates = Object.keys(byDate).filter(d => d >= ws).sort();
+  if (MODE === "day")
+    return dates.map(d => ({ x: d, v: byDate[d].price,
+      archived: byDate[d].source === "archive",
+      approx: /approximate/.test(byDate[d].note || "") }));
+  const weeks = {};
+  for (const d of dates) (weeks[bucket(d)] ??= []).push(byDate[d]);
+  return Object.keys(weeks).sort().map(w => {
+    const vals = weeks[w];
+    return { x: w, v: vals.reduce((a, b) => a + b.price, 0) / vals.length,
+             archived: vals.every(v => v.source === "archive"),
+             approx: vals.some(v => /approximate/.test(v.note || "")), n: vals.length };
+  });
+}
+function paPoints() {
+  const ws = windowStart(), by = {};
+  for (const r of DATA.eia) if (r.week_ending >= ws) (by[bucket(r.week_ending)] ??= []).push(+r.price);
+  return Object.keys(by).sort().map(x => ({ x, v: by[x].reduce((a, b) => a + b, 0) / by[x].length }));
+}
+
+/* ---------- banner ---------- */
+function renderBanner() {
+  const b = document.getElementById("banner"); b.replaceChildren();
+  const scrapeDates = DATA.prices.filter(r => r.source === "scrape").map(r => r.date).sort();
+  const last = scrapeDates.at(-1);
+  if (!last) { b.textContent = "No prices yet."; return; }
+  const today = DATA.prices.filter(r => r.source === "scrape" && r.date === last)
+    .map(r => ({ s: SELLERS.find(s => s.id === r.seller), v: +r.price }))
+    .filter(x => x.s).sort((a, b) => a.v - b.v);
+  const best = today[0];
+  b.append(el("div", { class: "label" }, `Cheapest on ${longDate(last)}`));
+  b.append(el("div", { class: "hero" }, money(best.v)));
+  b.append(el("div", { class: "who" }, best.s.name));
+  const pa = DATA.eia.at(-1);
+  if (pa) {
+    const diff = best.v - +pa.price, cents = Math.round(Math.abs(diff) * 100);
+    const cls = diff < 0 ? "below" : "above";
+    b.append(el("div", { class: "vs " + cls },
+      `${diff < 0 ? "▼" : "▲"} ${cents}¢ ${diff < 0 ? "below" : "above"} the PA average ` +
+      `(${money(+pa.price)}, week of ${md(pa.week_ending)})`));
+  }
+  if (today[1]) b.append(el("div", { class: "runner" },
+    "Next: " + today.slice(1, 3).map(x => `${x.s.name} ${money(x.v)}`).join(" · ")));
+}
+
+/* ---------- legend ---------- */
+function renderLegend() {
+  const ul = document.getElementById("legend"); ul.replaceChildren();
+  for (const s of [...SELLERS, PA]) {
+    const li = el("li");
+    const k = el("span", { class: "key" + (s === PA ? " dash" : "") });
+    k.style.borderTopColor = s === PA ? "var(--ink-2)" : s.color;
+    li.append(k, el("span", {}, s.name));
+    ul.append(li);
+  }
+}
+
+/* ---------- chart ---------- */
+let CH = null;  // current chart geometry for hover
+function renderChart() {
+  const svg = document.getElementById("chart");
+  const W = Math.max(300, document.getElementById("chart-wrap").clientWidth);
+  const H = Math.round(Math.min(360, Math.max(230, W * 0.62)));
+  const M = { l: 38, r: 10, t: 10, b: 24 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+
+  const series = SELLERS.map(s => ({ s, pts: seriesPoints(DATA.daily[s.id]) }));
+  const pa = paPoints();
+  const all = [...series.flatMap(x => x.pts), ...pa];
+  if (!all.length) return;
+  const xs = all.map(p => t(p.x));
+  let x1 = Math.max(...xs, Date.now());
+  let x0 = RANGE === "all" ? Math.min(...xs) : Math.min(t(windowStart()), ...xs);
+  if (MODE === "month") x1 = Math.max(x1, t(todayIso().slice(0, 7) + "-28"));
+  let v0 = Math.min(...all.map(p => p.v)), v1 = Math.max(...all.map(p => p.v));
+  const step = (v1 - v0) > 1.2 ? 0.5 : (v1 - v0) > 0.5 ? 0.25 : 0.1;
+  v0 = Math.floor((v0 - 0.02) / step) * step; v1 = Math.ceil((v1 + 0.02) / step) * step;
+  const X = ms => M.l + (ms - x0) / (x1 - x0) * (W - M.l - M.r);
+  const Y = v => M.t + (v1 - v) / (v1 - v0) * (H - M.t - M.b);
+
+  // grid + y ticks
+  for (let v = v0; v <= v1 + 1e-9; v += step) {
+    svg.append(svgEl("line", { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v),
+      stroke: v === v0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+    const tx = svgEl("text", { x: M.l - 6, y: Y(v) + 4, "text-anchor": "end", class: "tick" });
+    tx.textContent = "$" + v.toFixed(2); svg.append(tx);
+  }
+  // x ticks: Mondays for short spans, else first of each month
+  const ticks = [];
+  if (x1 - x0 <= 70 * DAY) {
+    for (let ms = t(monday(iso(x0))) + 7 * DAY; ms <= x1; ms += 7 * DAY) ticks.push([ms, md(iso(ms))]);
+  } else {
+    const d = new Date(x0); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+    for (; d.getTime() <= x1; d.setUTCMonth(d.getUTCMonth() + 1))
+      ticks.push([d.getTime(), MON[d.getUTCMonth()] +
+        (d.getUTCMonth() === 0 ? " ’" + String(d.getUTCFullYear()).slice(2) : "")]);
+  }
+  const every = Math.ceil(ticks.length / Math.max(2, Math.floor((W - M.l) / 52)));
+  ticks.forEach(([ms, label], i) => {
+    if (i % every) return;
+    const tx = svgEl("text", { x: X(ms), y: H - 6, "text-anchor": "middle", class: "tick" });
+    tx.textContent = label; svg.append(tx);
+  });
+
+  const gap = MODES[MODE].gap * DAY;   // break lines over gaps
+  const drawLine = (pts, color, dash) => {
+    let segs = [], cur = [];
+    for (const p of pts) {
+      if (cur.length && t(p.x) - t(cur.at(-1).x) > gap) { segs.push(cur); cur = []; }
+      cur.push(p);
+    }
+    if (cur.length) segs.push(cur);
+    for (const sg of segs) {
+      if (sg.length > 1) svg.append(svgEl("polyline", {
+        points: sg.map(p => `${X(t(p.x)).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" "),
+        fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round",
+        "stroke-linecap": "round", ...(dash ? { "stroke-dasharray": "5 4" } : {}) }));
+    }
+    return segs;
+  };
+  drawLine(pa, "var(--ink-2)", true);
+  for (const { s, pts } of series) {
+    const joined = pts.filter(p => !p.archived);
+    const segs = drawLine(joined, s.color, false);
+    // dots: lone joined points (filled), archived points (hollow), last point (filled)
+    for (const sg of segs) if (sg.length === 1) dot(sg[0], s.color, false);
+    for (const p of pts.filter(p => p.archived)) dot(p, s.color, true);
+    if (joined.length) dot(joined.at(-1), s.color, false);
+  }
+  function dot(p, color, hollow) {
+    svg.append(svgEl("circle", { cx: X(t(p.x)), cy: Y(p.v), r: hollow ? 3.5 : 4,
+      fill: hollow ? "var(--surface)" : color, stroke: hollow ? color : "var(--surface)",
+      "stroke-width": 2 }));
+  }
+  // crosshair (hidden until hover)
+  const hair = svgEl("line", { y1: M.t, y2: H - M.b, stroke: "var(--axis)",
+    "stroke-width": 1, visibility: "hidden" });
+  svg.append(hair);
+  const xsAll = [...new Set(all.map(p => p.x))].sort();
+  CH = { X, Y, W, H, M, xsAll, hair, series, pa, idx: -1 };
+  svg.setAttribute("aria-label",
+    `Line chart of ${MODES[MODE].title.toLowerCase()} 150-gallon prices ` +
+    `for ${SELLERS.length} sellers and the PA average, ${md(iso(x0))} to ${md(iso(x1))}. ` +
+    `Use left and right arrow keys to read values; the table below has every value.`);
+}
+
+function showTip(i) {
+  if (!CH || !CH.xsAll.length) return;
+  i = Math.max(0, Math.min(CH.xsAll.length - 1, i)); CH.idx = i;
+  const x = CH.xsAll[i], px = CH.X(t(x));
+  CH.hair.setAttribute("x1", px); CH.hair.setAttribute("x2", px);
+  CH.hair.setAttribute("visibility", "visible");
+  const tip = document.getElementById("tip"); tip.replaceChildren();
+  tip.append(el("div", { class: "d" }, xLabelLong(x)));
+  const rows = [];
+  for (const { s, pts } of CH.series) {
+    const p = pts.find(p => p.x === x);
+    if (p) rows.push({ s, p, color: s.color });
+  }
+  const pp = CH.pa.find(p => p.x === x);
+  if (pp) rows.push({ s: PA, p: pp, color: "var(--ink-2)", dash: true });
+  rows.sort((a, b) => a.p.v - b.p.v);
+  if (!rows.length) tip.append(el("div", { class: "r" }, "No data"));
+  for (const r of rows) {
+    const line = el("div", { class: "r" });
+    const k = el("span", { class: "key" + (r.dash ? " dash" : "") });
+    k.style.borderTopColor = r.color;
+    line.append(k, el("strong", {}, r.p.v.toFixed(3)), el("span", { class: "n" }, r.s.name));
+    if (r.p.archived) line.append(el("em", {}, "archived"));
+    else if (r.p.approx) line.append(el("em", {}, "approx."));
+    tip.append(line);
+  }
+  tip.style.display = "block";
+  const wrap = document.getElementById("chart-wrap").clientWidth;
+  const scale = wrap / CH.W, tw = tip.offsetWidth;
+  let left = px * scale + 12;
+  if (left + tw > wrap) left = px * scale - tw - 12;
+  tip.style.left = Math.max(0, left) + "px";
+}
+function xLabelLong(x) {
+  if (MODE === "month") return `${MON[+x.slice(5, 7) - 1]} ${x.slice(0, 4)}`;
+  return MODE === "week" ? `Week of ${longDate(x)}` : longDate(x);
+}
+function xLabelShort(x) {
+  if (MODE === "month") return `${MON[+x.slice(5, 7) - 1]} ’${x.slice(2, 4)}`;
+  return md(x) + (x.slice(0, 4) !== todayIso().slice(0, 4) ? "/" + x.slice(2, 4) : "");
+}
+function hideTip() {
+  document.getElementById("tip").style.display = "none";
+  if (CH) CH.hair.setAttribute("visibility", "hidden");
+}
+function nearestIdx(clientX) {
+  const svg = document.getElementById("chart"), r = svg.getBoundingClientRect();
+  const px = (clientX - r.left) * (CH.W / r.width);
+  let best = 0, bd = Infinity;
+  CH.xsAll.forEach((x, i) => { const d = Math.abs(CH.X(t(x)) - px); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+
+/* ---------- table ---------- */
+function renderTable() {
+  const box = document.getElementById("table"); box.replaceChildren();
+  const cols = SELLERS.map(s => ({ s, byX: Object.fromEntries(seriesPoints(DATA.daily[s.id]).map(p => [p.x, p])) }));
+  const paBy = Object.fromEntries(paPoints().map(p => [p.x, p]));
+  const xs = [...new Set([...cols.flatMap(c => Object.keys(c.byX)), ...Object.keys(paBy)])].sort().reverse();
+  const tbl = el("table");
+  const thead = el("thead"), hr = el("tr");
+  hr.append(el("th", { scope: "col" }, MODES[MODE].col));
+  for (const { s } of cols) {
+    const th = el("th", { scope: "col", title: s.name });
+    const k = el("span", { class: "k" }); k.style.borderTopColor = s.color;
+    th.append(k, document.createTextNode(s.short)); hr.append(th);
+  }
+  const thp = el("th", { scope: "col", title: PA.name });
+  const kp = el("span", { class: "k" }); kp.style.borderTop = "2px dashed var(--ink-2)";
+  thp.append(kp, document.createTextNode("PA")); hr.append(thp);
+  thead.append(hr); tbl.append(thead);
+  const tb = el("tbody");
+  for (const x of xs.slice(0, TABLE_ROWS)) {
+    const tr = el("tr");
+    tr.append(el("td", {}, xLabelShort(x)));
+    const vals = cols.map(c => c.byX[x]).filter(Boolean).map(p => p.v);
+    const min = Math.min(...vals);
+    for (const c of cols) {
+      const p = c.byX[x];
+      const td = el("td", {}, p ? p.v.toFixed(3) + (p.archived ? "ᵃ" : p.approx ? "~" : "") : "–");
+      if (p && vals.length > 1 && p.v === min) { td.className = "min"; td.title = "Cheapest"; }
+      tr.append(td);
+    }
+    const pp = paBy[x];
+    tr.append(el("td", { class: "pa" }, pp ? pp.v.toFixed(3) : "–"));
+    tb.append(tr);
+  }
+  tbl.append(tb); box.append(tbl);
+  box.append(el("p", { class: "note" },
+    "▼ cheapest in the row · ~ approximate · " +
+    SELLERS.map(s => `${s.short} = ${s.name}`).join(", ")));
+  const more = document.getElementById("tbl-more"); more.replaceChildren();
+  if (xs.length > TABLE_ROWS) {
+    const btn = el("button", { type: "button" }, `Show all ${xs.length} rows`);
+    btn.onclick = () => { TABLE_ROWS = Infinity; renderTable(); };
+    more.append(btn);
+  }
+}
+
+/* ---------- sellers ---------- */
+function renderSellers() {
+  const ul = document.getElementById("sellers"); ul.replaceChildren();
+  const latestScrape = DATA.prices.filter(r => r.source === "scrape").map(r => r.date).sort().at(-1);
+  for (const s of SELLERS) {
+    const st = DATA.status[s.id] || {};
+    const li = el("li"), left = el("span");
+    const k = el("span", { class: "key" }); k.style.borderTopColor = s.color; k.style.marginRight = "6px";
+    const a = el("a", { href: st.site || "#", rel: "noopener" }, s.name);
+    left.append(k, a);
+    const stale = st.last_success && latestScrape && st.last_success < latestScrape;
+    const txt = st.last_success
+      ? `${st.last_price ? money(st.last_price) + " · " : ""}updated ${md(st.last_success)}` +
+        (stale ? ` · failing ${st.fail_streak} day${st.fail_streak === 1 ? "" : "s"}` : "")
+      : "no data yet";
+    ul.append(li);
+    li.append(left, el("span", { class: "st" + (stale ? " stale" : "") }, txt));
+  }
+}
+
+/* ---------- wiring ---------- */
+function renderAll() {
+  document.getElementById("chart-title").textContent = MODES[MODE].title;
+  document.getElementById("table-title").textContent = MODES[MODE].table;
+  document.getElementById("range").value = RANGE;
+  renderChart(); renderTable(); hideTip();
+}
+async function main() {
+  const get = p => fetch(p, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(p); return r; });
+  const [prices, eia, status] = await Promise.all([
+    get("data/prices.csv").then(r => r.text()).then(parseCSV),
+    get("data/eia_pa.csv").then(r => r.text()).then(parseCSV),
+    get("data/status.json").then(r => r.json()).catch(() => ({})),
+  ]);
+  DATA = { prices, eia, status, daily: buildDaily(prices) };
+  document.querySelectorAll(".seg button").forEach(o => o.setAttribute("aria-pressed", o.dataset.mode === MODE));
+  renderBanner(); renderLegend(); renderSellers(); renderAll();
+
+  document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+    MODE = b.dataset.mode; RANGE = MODES[MODE].range; TABLE_ROWS = 12;
+    history.replaceState(null, "", MODES[MODE].hash || location.pathname);
+    document.querySelectorAll(".seg button").forEach(o => o.setAttribute("aria-pressed", o === b));
+    renderAll();
+  });
+  document.getElementById("range").onchange = e => { RANGE = e.target.value; TABLE_ROWS = 12; renderAll(); };
+  const svg = document.getElementById("chart");
+  svg.addEventListener("pointermove", e => showTip(nearestIdx(e.clientX)));
+  svg.addEventListener("pointerdown", e => showTip(nearestIdx(e.clientX)));
+  svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
+  svg.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      showTip(CH.idx < 0 ? CH.xsAll.length - 1 : CH.idx + (e.key === "ArrowRight" ? 1 : -1));
+    } else if (e.key === "Escape") hideTip();
+  });
+  svg.addEventListener("blur", hideTip);
+  let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(renderAll, 150); });
+}
+main().catch(err => {
+  document.getElementById("banner").textContent = "Couldn't load data: " + err.message;
+});
+</script>
+</body>
+</html>

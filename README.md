@@ -29,26 +29,26 @@ last-updated date.
 
 **Page (GitHub Pages, phone-first):**
 1. "Cheapest today" banner: seller, price, difference vs. PA average.
-2. Chart: one line per seller + dashed PA average; weekly average (Mon–Sun)
-   by default, daily toggle.
+2. Chart: one line per seller + dashed PA average. Daily / Weekly (Mon–Sun
+   average) / Monthly views, default Weekly; default ranges 45 days / 3 months /
+   12 months, adjustable. `#daily` and `#monthly` URLs open those views.
 3. Table: weeks as rows, sellers as columns, newest first, cheapest highlighted.
 4. Footer: per-seller last-updated date and link.
 
-**Backfill (one-time, ~6 months back from 2026-11-30):**
-- EIA PA weekly history.
-- Wayback Machine snapshots of seller pages, shown as separate "archived"
-  dots, not joined into the daily lines.
+**Backfill:**
+- EIA PA weekly history (full series back to 1990).
 - A handful of manually recorded prices (Oct–Nov 2026).
+- Wayback Machine snapshots were tried, but only isolated June 2026 points
+  existed; they were dropped as visually misleading.
 
-**Stack:** Python scraper, static HTML + Chart.js.
+**Stack:** Python (stdlib only) scraper, static HTML with a hand-drawn SVG chart.
 
 ## Status
 
 - [x] Step 1: scraper (`scrape.py`), all six sellers working
 - [x] Step 2: manual backfill prices (`source=manual` rows)
-- [x] Step 3: EIA (`update_eia.py` -> `data/eia_pa.csv`) + Wayback
-  backfill (`backfill_wayback.py`, `source=archive` rows)
-- [ ] Step 4: page
+- [x] Step 3: EIA (`update_eia.py` -> `data/eia_pa.csv`)
+- [x] Step 4: page (`index.html`)
 - [ ] Step 5: GitHub Action (daily cron; run fails after 3 straight
   failed days per seller so GitHub emails) + enable Pages; confirm
   failure-email notifications are on in GitHub settings
