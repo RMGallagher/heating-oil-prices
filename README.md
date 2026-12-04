@@ -29,7 +29,8 @@ last-updated date.
 
 **Page (GitHub Pages, phone-first):**
 1. "Cheapest today" banner: seller, price, difference vs. PA average.
-2. Chart: one line per seller + dashed PA average. Daily / Weekly (Mon–Sun
+2. Chart: one line per seller, y axis fit tightly to the visible prices;
+   PA average on its own shorter chart below, same dates. Daily / Weekly (Mon–Sun
    average) / Monthly views, default Weekly; default ranges 45 days / 3 months /
    12 months, adjustable. `#daily` and `#monthly` URLs open those views.
 3. Table: weeks as rows, sellers as columns, newest first, cheapest highlighted.

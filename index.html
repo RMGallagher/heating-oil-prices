@@ -96,6 +96,7 @@ svg.chart:focus-visible { outline: 2px solid var(--s1); outline-offset: 4px; bor
 .tip .r strong { font-variant-numeric: tabular-nums; min-width: 3.4em; }
 .tip .r span.n { color: var(--ink-2); }
 .tip .r em { color: var(--ink-2); font-style: normal; font-size: .72rem; }
+.chart-h { font-size: .85rem; font-weight: 600; margin: 14px 0 2px; }
 .note { color: var(--ink-2); font-size: .78rem; margin: 6px 0 0; }
 /* table */
 table { width: 100%; border-collapse: collapse; font-size: .8rem;
@@ -156,8 +157,12 @@ footer a { color: var(--ink-2); }
       <svg class="chart" id="chart" tabindex="0" role="img" aria-label="Price chart"></svg>
       <div class="tip" id="tip"></div>
     </div>
-    <p class="note">Dashed line: EIA Pennsylvania residential average
-      (published Oct–Mar only).</p>
+    <h3 class="chart-h">PA average (EIA)</h3>
+    <div class="chart-wrap" id="pa-wrap">
+      <svg class="chart" id="chart-pa" role="img" aria-label="PA average chart"></svg>
+    </div>
+    <p class="note">EIA weekly Pennsylvania residential average, all sellers
+      statewide (published Oct–Mar only). Same dates as the chart above.</p>
   </section>
 
   <section class="card">
@@ -314,7 +319,7 @@ function renderBanner() {
 /* ---------- legend ---------- */
 function renderLegend() {
   const ul = document.getElementById("legend"); ul.replaceChildren();
-  for (const s of [...SELLERS, PA]) {
+  for (const s of SELLERS) {
     const li = el("li");
     const k = el("span", { class: "key" + (s === PA ? " dash" : "") });
     k.style.borderTopColor = s === PA ? "var(--ink-2)" : s.color;
@@ -325,32 +330,23 @@ function renderLegend() {
 
 /* ---------- chart ---------- */
 let CH = null;  // current chart geometry for hover
-function renderChart() {
-  const svg = document.getElementById("chart");
-  const W = Math.max(300, document.getElementById("chart-wrap").clientWidth);
-  const H = Math.round(Math.min(360, Math.max(230, W * 0.62)));
-  const M = { l: 38, r: 10, t: 10, b: 24 };
+// Draw axes for one chart. The y axis fits the given values tightly (small
+// pad so lines and dots aren't clipped); gridlines at a "nice" step.
+function frame(svg, W, H, M, x0, x1, vals) {
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.replaceChildren();
-
-  const series = SELLERS.map(s => ({ s, pts: seriesPoints(DATA.daily[s.id]) }));
-  const pa = paPoints();
-  const all = [...series.flatMap(x => x.pts), ...pa];
-  if (!all.length) return;
-  const xs = all.map(p => t(p.x));
-  let x1 = Math.max(...xs, Date.now());
-  let x0 = RANGE === "all" ? Math.min(...xs) : Math.min(t(windowStart()), ...xs);
-  if (MODE === "month") x1 = Math.max(x1, t(todayIso().slice(0, 7) + "-28"));
-  let v0 = Math.min(...all.map(p => p.v)), v1 = Math.max(...all.map(p => p.v));
-  const step = (v1 - v0) > 1.2 ? 0.5 : (v1 - v0) > 0.5 ? 0.25 : 0.1;
-  v0 = Math.floor((v0 - 0.02) / step) * step; v1 = Math.ceil((v1 + 0.02) / step) * step;
+  let v0 = Math.min(...vals), v1 = Math.max(...vals);
+  const pad = Math.max((v1 - v0) * 0.05, 0.01);
+  v0 -= pad; v1 += pad;
+  const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find(s => (v1 - v0) / s <= 6) ?? 2;
   const X = ms => M.l + (ms - x0) / (x1 - x0) * (W - M.l - M.r);
   const Y = v => M.t + (v1 - v) / (v1 - v0) * (H - M.t - M.b);
-
-  // grid + y ticks
-  for (let v = v0; v <= v1 + 1e-9; v += step) {
+  svg.append(svgEl("line", { x1: M.l, x2: W - M.r, y1: Y(v0), y2: Y(v0),
+    stroke: "var(--axis)", "stroke-width": 1 }));
+  for (let k = Math.ceil(v0 / step - 1e-9); k * step <= v1 + 1e-9; k++) {
+    const v = k * step;
     svg.append(svgEl("line", { x1: M.l, x2: W - M.r, y1: Y(v), y2: Y(v),
-      stroke: v === v0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+      stroke: "var(--grid)", "stroke-width": 1 }));
     const tx = svgEl("text", { x: M.l - 6, y: Y(v) + 4, "text-anchor": "end", class: "tick" });
     tx.textContent = "$" + v.toFixed(2); svg.append(tx);
   }
@@ -370,9 +366,35 @@ function renderChart() {
     const tx = svgEl("text", { x: X(ms), y: H - 6, "text-anchor": "middle", class: "tick" });
     tx.textContent = label; svg.append(tx);
   });
+  return { X, Y };
+}
+function emptyMsg(svg, W, H, text) {
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  const tx = svgEl("text", { x: W / 2, y: H / 2, "text-anchor": "middle", class: "tick" });
+  tx.textContent = text; svg.append(tx);
+}
+function renderChart() {
+  const svg = document.getElementById("chart"), svgPa = document.getElementById("chart-pa");
+  const W = Math.max(300, document.getElementById("chart-wrap").clientWidth);
+  const H = Math.round(Math.min(520, Math.max(340, W * 0.95)));   // tall: separate close lines
+  const Hp = Math.round(Math.min(200, Math.max(140, W * 0.42)));
+  const M = { l: 38, r: 10, t: 10, b: 24 };
+
+  const series = SELLERS.map(s => ({ s, pts: seriesPoints(DATA.daily[s.id]) }));
+  const pa = paPoints();
+  const sellerPts = series.flatMap(x => x.pts);
+  const all = [...sellerPts, ...pa];
+  CH = null;
+  if (!all.length) { emptyMsg(svg, W, H, "No data in this period"); emptyMsg(svgPa, W, Hp, ""); return; }
+  // shared x range so the two charts line up
+  const xs = all.map(p => t(p.x));
+  let x1 = Math.max(...xs, Date.now());
+  let x0 = RANGE === "all" ? Math.min(...xs) : Math.min(t(windowStart()), ...xs);
+  if (MODE === "month") x1 = Math.max(x1, t(todayIso().slice(0, 7) + "-28"));
 
   const gap = MODES[MODE].gap * DAY;   // break lines over gaps
-  const drawLine = (pts, color, dash) => {
+  const drawLine = (g, X, Y, pts, color, dash) => {
     let segs = [], cur = [];
     for (const p of pts) {
       if (cur.length && t(p.x) - t(cur.at(-1).x) > gap) { segs.push(cur); cur = []; }
@@ -380,45 +402,63 @@ function renderChart() {
     }
     if (cur.length) segs.push(cur);
     for (const sg of segs) {
-      if (sg.length > 1) svg.append(svgEl("polyline", {
+      if (sg.length > 1) g.append(svgEl("polyline", {
         points: sg.map(p => `${X(t(p.x)).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" "),
         fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round",
         "stroke-linecap": "round", ...(dash ? { "stroke-dasharray": "5 4" } : {}) }));
     }
     return segs;
   };
-  drawLine(pa, "var(--ink-2)", true);
-  for (const { s, pts } of series) {
-    const joined = pts.filter(p => !p.archived);
-    const segs = drawLine(joined, s.color, false);
-    // dots: lone joined points (filled), archived points (hollow), last point (filled)
-    for (const sg of segs) if (sg.length === 1) dot(sg[0], s.color, false);
-    for (const p of pts.filter(p => p.archived)) dot(p, s.color, true);
-    if (joined.length) dot(joined.at(-1), s.color, false);
-  }
-  function dot(p, color, hollow) {
-    svg.append(svgEl("circle", { cx: X(t(p.x)), cy: Y(p.v), r: hollow ? 3.5 : 4,
+  const dot = (g, X, Y, p, color, hollow) =>
+    g.append(svgEl("circle", { cx: X(t(p.x)), cy: Y(p.v), r: hollow ? 3.5 : 4,
       fill: hollow ? "var(--surface)" : color, stroke: hollow ? color : "var(--surface)",
       "stroke-width": 2 }));
-  }
-  // crosshair (hidden until hover)
-  const hair = svgEl("line", { y1: M.t, y2: H - M.b, stroke: "var(--axis)",
-    "stroke-width": 1, visibility: "hidden" });
-  svg.append(hair);
+  const crosshair = (g, h) => {
+    const l = svgEl("line", { y1: M.t, y2: h - M.b, stroke: "var(--axis)",
+      "stroke-width": 1, visibility: "hidden" });
+    g.append(l); return l;
+  };
+
+  // sellers
+  let X = null, hairs = [];
+  if (sellerPts.length) {
+    const f = frame(svg, W, H, M, x0, x1, sellerPts.map(p => p.v)); X = f.X;
+    for (const { s, pts } of series) {
+      const joined = pts.filter(p => !p.archived);
+      const segs = drawLine(svg, f.X, f.Y, joined, s.color, false);
+      // dots: lone joined points (filled), archived points (hollow), last point (filled)
+      for (const sg of segs) if (sg.length === 1) dot(svg, f.X, f.Y, sg[0], s.color, false);
+      for (const p of pts.filter(p => p.archived)) dot(svg, f.X, f.Y, p, s.color, true);
+      if (joined.length) dot(svg, f.X, f.Y, joined.at(-1), s.color, false);
+    }
+    hairs.push(crosshair(svg, H));
+  } else emptyMsg(svg, W, H, "No seller prices in this period");
+
+  // PA average
+  if (pa.length) {
+    const f = frame(svgPa, W, Hp, M, x0, x1, pa.map(p => p.v)); X = X || f.X;
+    const segs = drawLine(svgPa, f.X, f.Y, pa, "var(--ink-2)", true);
+    for (const sg of segs) if (sg.length === 1) dot(svgPa, f.X, f.Y, sg[0], "var(--ink-2)", false);
+    hairs.push(crosshair(svgPa, Hp));
+  } else emptyMsg(svgPa, W, Hp, "No EIA data in this period (published Oct–Mar)");
+
   const xsAll = [...new Set(all.map(p => p.x))].sort();
-  CH = { X, Y, W, H, M, xsAll, hair, series, pa, idx: -1 };
+  CH = { X, W, H, M, xsAll, hairs, series, pa, idx: -1 };
   svg.setAttribute("aria-label",
     `Line chart of ${MODES[MODE].title.toLowerCase()} 150-gallon prices ` +
-    `for ${SELLERS.length} sellers and the PA average, ${md(iso(x0))} to ${md(iso(x1))}. ` +
+    `for ${SELLERS.length} sellers, ${md(iso(x0))} to ${md(iso(x1))}. ` +
     `Use left and right arrow keys to read values; the table below has every value.`);
+  svgPa.setAttribute("aria-label",
+    `Line chart of the EIA Pennsylvania average, same dates as the seller chart.`);
 }
 
 function showTip(i) {
   if (!CH || !CH.xsAll.length) return;
   i = Math.max(0, Math.min(CH.xsAll.length - 1, i)); CH.idx = i;
   const x = CH.xsAll[i], px = CH.X(t(x));
-  CH.hair.setAttribute("x1", px); CH.hair.setAttribute("x2", px);
-  CH.hair.setAttribute("visibility", "visible");
+  for (const h of CH.hairs) {
+    h.setAttribute("x1", px); h.setAttribute("x2", px); h.setAttribute("visibility", "visible");
+  }
   const tip = document.getElementById("tip"); tip.replaceChildren();
   tip.append(el("div", { class: "d" }, xLabelLong(x)));
   const rows = [];
@@ -456,7 +496,7 @@ function xLabelShort(x) {
 }
 function hideTip() {
   document.getElementById("tip").style.display = "none";
-  if (CH) CH.hair.setAttribute("visibility", "hidden");
+  if (CH) for (const h of CH.hairs) h.setAttribute("visibility", "hidden");
 }
 function nearestIdx(clientX) {
   const svg = document.getElementById("chart"), r = svg.getBoundingClientRect();
@@ -558,13 +598,15 @@ async function main() {
   });
   document.getElementById("range").onchange = e => { RANGE = e.target.value; TABLE_ROWS = 12; renderAll(); };
   const svg = document.getElementById("chart");
-  svg.addEventListener("pointermove", e => showTip(nearestIdx(e.clientX)));
-  svg.addEventListener("pointerdown", e => showTip(nearestIdx(e.clientX)));
-  svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
+  for (const g of [svg, document.getElementById("chart-pa")]) {
+    g.addEventListener("pointermove", e => CH && showTip(nearestIdx(e.clientX)));
+    g.addEventListener("pointerdown", e => CH && showTip(nearestIdx(e.clientX)));
+    g.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") hideTip(); });
+  }
   svg.addEventListener("keydown", e => {
     if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
       e.preventDefault();
-      showTip(CH.idx < 0 ? CH.xsAll.length - 1 : CH.idx + (e.key === "ArrowRight" ? 1 : -1));
+      if (CH) showTip(CH.idx < 0 ? CH.xsAll.length - 1 : CH.idx + (e.key === "ArrowRight" ? 1 : -1));
     } else if (e.key === "Escape") hideTip();
   });
   svg.addEventListener("blur", hideTip);
