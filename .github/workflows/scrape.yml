@@ -2,9 +2,12 @@ name: Scrape prices
 
 on:
   schedule:
-    # 15:17 UTC = 10:17 EST / 11:17 EDT (off the hour; GitHub delays
-    # top-of-hour runs). Dealers post their daily price by mid-morning.
-    - cron: "17 15 * * *"
+    # Off the hour (GitHub delays top-of-hour runs); dealers post their
+    # daily price by mid-morning. Twice a day because GitHub's schedule
+    # is best-effort and sometimes skips a run; a second run the same
+    # day just replaces that day's scrape rows.
+    - cron: "17 15 * * *"   # 10:17 EST / 11:17 EDT
+    - cron: "47 19 * * *"   # 2:47 PM EST / 3:47 PM EDT
   workflow_dispatch:
 
 permissions:
