@@ -133,10 +133,10 @@ footer a { color: var(--ink-2); }
 
   <section class="card">
     <div class="row">
-      <h2 id="chart-title">Weekly average</h2>
+      <h2 id="chart-title">Daily</h2>
       <div class="seg" role="group" aria-label="Time grouping">
-        <button type="button" data-mode="day" aria-pressed="false">Daily</button>
-        <button type="button" data-mode="week" aria-pressed="true">Weekly</button>
+        <button type="button" data-mode="day" aria-pressed="true">Daily</button>
+        <button type="button" data-mode="week" aria-pressed="false">Weekly</button>
         <button type="button" data-mode="month" aria-pressed="false">Monthly</button>
       </div>
     </div>
@@ -166,7 +166,7 @@ footer a { color: var(--ink-2); }
   </section>
 
   <section class="card">
-    <div class="row"><h2 id="table-title">By week</h2></div>
+    <div class="row"><h2 id="table-title">By day</h2></div>
     <div id="table"></div>
     <div class="tbl-more" id="tbl-more"></div>
   </section>
@@ -199,11 +199,11 @@ const PA = { id: "pa", name: "PA average (EIA)", short: "PA" };
 const SRC_RANK = { scrape: 0, manual: 1, archive: 2 };
 const DAY = 86400000;
 const MODES = {
-  day:   { hash: "#daily",   title: "Daily",           table: "By day",   col: "Date",    range: "45",  gap: 10 },
-  week:  { hash: "",         title: "Weekly average",  table: "By week",  col: "Week of", range: "91",  gap: 15 },
+  day:   { hash: "",         title: "Daily",           table: "By day",   col: "Date",    range: "45",  gap: 10 },
+  week:  { hash: "#weekly",  title: "Weekly average",  table: "By week",  col: "Week of", range: "91",  gap: 15 },
   month: { hash: "#monthly", title: "Monthly average", table: "By month", col: "Month",   range: "365", gap: 45 },
 };
-let MODE = Object.keys(MODES).find(m => MODES[m].hash && MODES[m].hash === location.hash) || "week";
+let MODE = Object.keys(MODES).find(m => MODES[m].hash && MODES[m].hash === location.hash) || "day";  // old #daily links land here too
 let RANGE = MODES[MODE].range, TABLE_ROWS = 12;
 let DATA;
 

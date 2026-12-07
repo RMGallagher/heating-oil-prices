@@ -31,8 +31,8 @@ last-updated date.
 1. "Cheapest today" banner: seller, price, difference vs. PA average.
 2. Chart: one line per seller, y axis fit tightly to the visible prices;
    PA average on its own shorter chart below, same dates. Daily / Weekly (Mon–Sun
-   average) / Monthly views, default Weekly; default ranges 45 days / 3 months /
-   12 months, adjustable. `#daily` and `#monthly` URLs open those views.
+   average) / Monthly views, default Daily; default ranges 45 days / 3 months /
+   12 months, adjustable. `#weekly` and `#monthly` URLs open those views.
 3. Table: weeks as rows, sellers as columns, newest first, cheapest highlighted.
 4. Footer: per-seller last-updated date and link.
 
