@@ -301,7 +301,20 @@ function renderBanner() {
     .map(r => ({ s: SELLERS.find(s => s.id === r.seller), v: +r.price }))
     .filter(x => x.s).sort((a, b) => a.v - b.v);
   const best = today[0];
-  b.append(el("div", { class: "label" }, `Cheapest on ${longDate(last)}`));
+  // "Last updated" = when the scrape job last finished. Data files only change
+  // when a price does, so ask GitHub for the latest successful run; fall back
+  // to the newest price date if that call fails (60 calls/hour/visitor limit).
+  const upd = el("div", { class: "label" }, `Last updated: ${longDate(last)}`);
+  b.append(upd);
+  fetch("https://api.github.com/repos/RMGallagher/heating-oil-prices/actions/" +
+        "workflows/scrape.yml/runs?per_page=1&status=success")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(j => {
+      const run = j.workflow_runs && j.workflow_runs[0];
+      if (run) upd.textContent = "Last updated: " + new Date(run.updated_at).toLocaleString([],
+        { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    })
+    .catch(() => {});
   b.append(el("div", { class: "hero" }, money(best.v)));
   b.append(el("div", { class: "who" }, best.s.name));
   const pa = DATA.eia.at(-1);
