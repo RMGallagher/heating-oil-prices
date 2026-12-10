@@ -292,6 +292,21 @@ function paPoints() {
 }
 
 /* ---------- banner ---------- */
+let LAST_RUN = "";  // formatted time of the latest successful scrape run
+function refreshLastRun() {
+  fetch("https://api.github.com/repos/RMGallagher/heating-oil-prices/actions/" +
+        "workflows/scrape.yml/runs?per_page=1&status=success")
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(j => {
+      const run = j.workflow_runs && j.workflow_runs[0];
+      if (!run) return;
+      LAST_RUN = new Date(run.updated_at).toLocaleString([],
+        { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+      const upd = document.getElementById("last-updated");
+      if (upd) upd.textContent = "Last updated: " + LAST_RUN;
+    })
+    .catch(() => {});
+}
 function renderBanner() {
   const b = document.getElementById("banner"); b.replaceChildren();
   const scrapeDates = DATA.prices.filter(r => r.source === "scrape").map(r => r.date).sort();
@@ -304,17 +319,9 @@ function renderBanner() {
   // "Last updated" = when the scrape job last finished. Data files only change
   // when a price does, so ask GitHub for the latest successful run; fall back
   // to the newest price date if that call fails (60 calls/hour/visitor limit).
-  const upd = el("div", { class: "label" }, `Last updated: ${longDate(last)}`);
+  const upd = el("div", { class: "label", id: "last-updated" },
+    LAST_RUN ? "Last updated: " + LAST_RUN : `Last updated: ${longDate(last)}`);
   b.append(upd);
-  fetch("https://api.github.com/repos/RMGallagher/heating-oil-prices/actions/" +
-        "workflows/scrape.yml/runs?per_page=1&status=success")
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(j => {
-      const run = j.workflow_runs && j.workflow_runs[0];
-      if (run) upd.textContent = "Last updated: " + new Date(run.updated_at).toLocaleString([],
-        { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
-    })
-    .catch(() => {});
   b.append(el("div", { class: "hero" }, money(best.v)));
   b.append(el("div", { class: "who" }, best.s.name));
   const pa = DATA.eia.at(-1);
@@ -592,16 +599,43 @@ function renderAll() {
   document.getElementById("range").value = RANGE;
   renderChart(); renderTable(); hideTip();
 }
-async function main() {
-  const get = p => fetch(p, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(p); return r; });
-  const [prices, eia, status] = await Promise.all([
-    get("data/prices.csv").then(r => r.text()).then(parseCSV),
-    get("data/eia_pa.csv").then(r => r.text()).then(parseCSV),
-    get("data/status.json").then(r => r.json()).catch(() => ({})),
+// Fetch the three data files as raw text; `sig` lets a later poll tell
+// whether anything changed.
+async function loadData() {
+  const get = p => fetch(p, { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error(p); return r.text(); });
+  const [p, e, st] = await Promise.all([
+    get("data/prices.csv"), get("data/eia_pa.csv"), get("data/status.json").catch(() => "{}"),
   ]);
-  DATA = { prices, eia, status, daily: buildDaily(prices) };
+  let status; try { status = JSON.parse(st); } catch { status = {}; }
+  const prices = parseCSV(p);
+  return { sig: p + "\0" + e + "\0" + st, prices, eia: parseCSV(e), status, daily: buildDaily(prices) };
+}
+// Live refresh: while the tab is visible, re-check the data every 5 minutes
+// (and right away when the tab comes back into view). If it changed, redraw
+// in place, keeping the current view. GitHub Pages caches files for up to
+// 10 minutes, so new prices show up roughly 5-15 minutes after a scrape.
+const POLL_MS = 5 * 60 * 1000;
+let lastPoll = Date.now();
+async function poll() {
+  if (document.hidden) return;
+  lastPoll = Date.now();
+  refreshLastRun();
+  try {
+    const d = await loadData();
+    if (d.sig === DATA.sig) return;
+    DATA = d;
+    renderBanner(); renderSellers(); renderAll();
+  } catch { /* offline or mid-deploy: try again next time */ }
+}
+async function main() {
+  DATA = await loadData();
   document.querySelectorAll(".seg button").forEach(o => o.setAttribute("aria-pressed", o.dataset.mode === MODE));
   renderBanner(); renderLegend(); renderSellers(); renderAll();
+  refreshLastRun();
+  setInterval(poll, POLL_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && Date.now() - lastPoll > 60 * 1000) poll();
+  });
 
   document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
     MODE = b.dataset.mode; RANGE = MODES[MODE].range; TABLE_ROWS = 12;

@@ -40,6 +40,10 @@ last-updated date.
 3. Table: one row per day/week/month (matches the view), sellers as columns,
    newest first, cheapest highlighted.
 4. Footer: per-seller last-updated date and link.
+5. Live refresh: while the tab is visible the page re-checks the data files
+   every 5 minutes (and when the tab regains focus) and redraws in place if
+   they changed, keeping the current view. With Pages caching, new prices
+   appear about 5-15 minutes after the scrape that found them.
 
 **Backfill:**
 - EIA PA weekly history (full series back to 1990).
