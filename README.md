@@ -75,7 +75,7 @@ Live site: https://rmgallagher.github.io/heating-oil-prices/
   `Accept: application/vnd.github+json`, `Content-Type: application/json`,
   `Authorization: Bearer <token>`.
 - The token is a GitHub fine-grained PAT named "cron-job.org trigger":
-  this repo only, Actions read/write. **It expires 2027-12-09.** To renew:
+  this repo only, Actions read/write. **It expires 2027-03-10.** To renew:
   GitHub → Settings → Developer settings → Fine-grained tokens →
   "cron-job.org trigger" → Regenerate, then paste `Bearer <new token>` into
   the cron-job.org job's Authorization header (Edit → Advanced → Headers).
