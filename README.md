@@ -50,7 +50,8 @@ last-updated date.
 - [x] Step 2: manual backfill prices (`source=manual` rows)
 - [x] Step 3: EIA (`update_eia.py` -> `data/eia_pa.csv`)
 - [x] Step 4: page (`index.html`)
-- [x] Step 5: `.github/workflows/scrape.yml` (every 15 min, 24h; site redeploys only when data changes; fails after
+- [x] Step 5: `.github/workflows/scrape.yml` (started every 15 min by cron-job.org, GitHub cron every 3 h as backup;
+  site redeploys only when data changes; fails after
   3 straight failed days per seller so GitHub emails) and
   `.github/workflows/pages.yml` (deploys on push and after each scrape)
 

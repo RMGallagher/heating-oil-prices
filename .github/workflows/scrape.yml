@@ -1,14 +1,13 @@
 name: Scrape prices
 
 on:
+  # Main trigger: cron-job.org POSTs workflow_dispatch every 15 minutes
+  # (GitHub's own schedule skipped most runs). The schedule below is only
+  # a backup in case that external job stops (e.g. its token expires:
+  # 2027-12-09). Each successful run replaces that seller's price for the
+  # run's own Eastern-time date; a run after midnight counts for the new day.
   schedule:
-    # Every 15 minutes, around the clock (cron is UTC). Off the round
-    # minutes because GitHub delays/drops more runs at :00. GitHub's
-    # schedule is best-effort and often skips runs, so frequent slots
-    # keep the data close to current. Each successful run replaces that
-    # seller's price for the run's own Eastern-time date, so the last good
-    # run of the day wins and a run after midnight counts for the new day.
-    - cron: "7,22,37,52 * * * *"
+    - cron: "37 */3 * * *"
   workflow_dispatch:
 
 permissions:
