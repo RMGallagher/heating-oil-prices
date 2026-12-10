@@ -18,22 +18,27 @@ on GitHub Pages.
 | Reichenbach's | oilheatingonline.com order page, `clientid=1915` (150–299 tier) |
 
 **Benchmark:** EIA weekly Pennsylvania residential heating oil price
-(no-key data download), shown as a dashed line. Published Oct–Mar only.
+(no-key data download), shown as a dashed line on its own chart below the
+sellers. Published Oct–Mar only.
 
-**Collection:** GitHub Actions cron, once daily mid-morning Eastern. Raw daily
-readings committed to a CSV in this repo (git history is the backup).
+**Collection:** the scrape workflow runs every 15 minutes, started by an
+external cron-job.org job (see Operations). Raw daily readings are committed
+to a CSV in this repo (git history is the backup).
 
 **Failure alerting:** if any seller fails 3 days in a row the workflow run
 fails, which triggers GitHub's failure email. The page shows each seller's
 last-updated date.
 
 **Page (GitHub Pages, phone-first):**
-1. "Cheapest today" banner: seller, price, difference vs. PA average.
+1. Banner: "Last updated: <date, time>" (latest successful scrape run, read
+   from the GitHub API in the browser), cheapest price and seller, difference
+   vs. PA average, next two cheapest.
 2. Chart: one line per seller, y axis fit tightly to the visible prices;
    PA average on its own shorter chart below, same dates. Daily / Weekly (Mon–Sun
    average) / Monthly views, default Daily; default ranges 45 days / 3 months /
    12 months, adjustable. `#weekly` and `#monthly` URLs open those views.
-3. Table: weeks as rows, sellers as columns, newest first, cheapest highlighted.
+3. Table: one row per day/week/month (matches the view), sellers as columns,
+   newest first, cheapest highlighted.
 4. Footer: per-seller last-updated date and link.
 
 **Backfill:**
@@ -56,3 +61,37 @@ last-updated date.
   `.github/workflows/pages.yml` (deploys on push and after each scrape)
 
 Live site: https://rmgallagher.github.io/heating-oil-prices/
+
+## Operations
+
+**How runs are triggered**
+- Main: a cron-job.org job (owner's account) POSTs to
+  `https://api.github.com/repos/RMGallagher/heating-oil-prices/actions/workflows/scrape.yml/dispatches`
+  every 15 minutes, body `{"ref":"main"}`, headers
+  `Accept: application/vnd.github+json`, `Content-Type: application/json`,
+  `Authorization: Bearer <token>`.
+- The token is a GitHub fine-grained PAT named "cron-job.org trigger":
+  this repo only, Actions read/write. **It expires 2027-12-09.** To renew:
+  GitHub → Settings → Developer settings → Fine-grained tokens →
+  "cron-job.org trigger" → Regenerate, then paste `Bearer <new token>` into
+  the cron-job.org job's Authorization header (Edit → Advanced → Headers).
+- Backup: the workflow's own GitHub cron (`37 */3 * * *`). GitHub's
+  scheduler is best-effort and skipped most runs when it was the only
+  trigger, which is why the external job exists.
+- Manual: `gh workflow run scrape.yml` (or Actions → Scrape prices → Run
+  workflow).
+
+**Data rules**
+- A row's date is the Eastern-time date when the run actually executes; a
+  delayed run after midnight counts for the new day.
+- Each successful run replaces that seller's `scrape` row for the date; a
+  seller that fails keeps its earlier price for the day.
+- `data/status.json` counts failed *days* per seller; 3 in a row makes the
+  run fail (GitHub emails the owner).
+- The workflow commits only when data changes, and `pages.yml` redeploys only
+  after a scrape that committed (or on any push to main).
+
+**Files**
+- `scrape.py` (sellers + parsers; `--dry-run`, `--parse SELLER FILE`),
+  `update_eia.py`, `index.html` (whole site, no build step),
+  `data/prices.csv`, `data/eia_pa.csv`, `data/status.json`.
