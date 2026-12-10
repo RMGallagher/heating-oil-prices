@@ -2,8 +2,8 @@
   "green_acres": {
     "name": "Green Acres Fuel",
     "site": "https://www.greenacresfuel.com/",
-    "last_attempt": "2026-12-09",
-    "last_success": "2026-12-09",
+    "last_attempt": "2026-12-10",
+    "last_success": "2026-12-10",
     "last_price": 3.979,
     "fail_streak": 0,
     "last_error": null
@@ -11,8 +11,8 @@
   "victory": {
     "name": "Victory Fuel",
     "site": "https://www.myvictoryfuel.com/",
-    "last_attempt": "2026-12-09",
-    "last_success": "2026-12-09",
+    "last_attempt": "2026-12-10",
+    "last_success": "2026-12-10",
     "last_price": 4.29,
     "fail_streak": 0,
     "last_error": null
@@ -20,8 +20,8 @@
   "harned_durham": {
     "name": "Harned Durham",
     "site": "https://www.harneddurhamenergy.com/",
-    "last_attempt": "2026-12-09",
-    "last_success": "2026-12-09",
+    "last_attempt": "2026-12-10",
+    "last_success": "2026-12-10",
     "last_price": 4.199,
     "fail_streak": 0,
     "last_error": null
@@ -29,8 +29,8 @@
   "oil_discounters": {
     "name": "Oil Discounters",
     "site": "https://www.oildiscounters.com/",
-    "last_attempt": "2026-12-09",
-    "last_success": "2026-12-09",
+    "last_attempt": "2026-12-10",
+    "last_success": "2026-12-10",
     "last_price": 4.099,
     "fail_streak": 0,
     "last_error": null
@@ -38,8 +38,8 @@
   "greenworks": {
     "name": "GreenWorks DiscountOil",
     "site": "https://www.discountoil.com/",
-    "last_attempt": "2026-12-09",
-    "last_success": "2026-12-09",
+    "last_attempt": "2026-12-10",
+    "last_success": "2026-12-10",
     "last_price": 4.699,
     "fail_streak": 0,
     "last_error": null
@@ -47,9 +47,9 @@
   "reichenbachs": {
     "name": "Reichenbach's",
     "site": "https://www.reichenbachs.com/",
-    "last_attempt": "2026-12-09",
-    "last_success": "2026-12-09",
-    "last_price": 4.099,
+    "last_attempt": "2026-12-10",
+    "last_success": "2026-12-10",
+    "last_price": 3.999,
     "fail_streak": 0,
     "last_error": null
   }
