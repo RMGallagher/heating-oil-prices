@@ -43,7 +43,7 @@
     "last_success": "2026-12-11",
     "last_price": 4.199,
     "fail_streak": 0,
-    "last_error": null,
+    "last_error": "ScrapeError: price not found",
     "last_fail_day": "2026-12-11"
   },
   "reichenbachs": {
