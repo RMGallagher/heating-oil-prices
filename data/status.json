@@ -3,10 +3,10 @@
     "name": "Green Acres Fuel",
     "site": "https://www.greenacresfuel.com/",
     "last_attempt": "2026-12-24",
-    "last_success": "2026-12-23",
+    "last_success": "2026-12-24",
     "last_price": 4.039,
-    "fail_streak": 1,
-    "last_error": "HTTPError: HTTP Error 503: Service Unavailable",
+    "fail_streak": 0,
+    "last_error": null,
     "last_fail_day": "2026-12-24"
   },
   "victory": {
