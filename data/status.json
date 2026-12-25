@@ -40,10 +40,10 @@
     "name": "GreenWorks DiscountOil",
     "site": "https://www.discountoil.com/",
     "last_attempt": "2026-12-25",
-    "last_success": "2026-12-24",
+    "last_success": "2026-12-25",
     "last_price": 4.199,
-    "fail_streak": 1,
-    "last_error": "ScrapeError: price not found",
+    "fail_streak": 0,
+    "last_error": null,
     "last_fail_day": "2026-12-25"
   },
   "reichenbachs": {
