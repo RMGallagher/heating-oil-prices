@@ -42,9 +42,9 @@
     "last_attempt": "2027-01-01",
     "last_success": "2027-01-01",
     "last_price": 3.999,
-    "fail_streak": 0,
-    "last_error": null,
-    "last_fail_day": "2026-12-31"
+    "fail_streak": 1,
+    "last_error": "ScrapeError: price not found",
+    "last_fail_day": "2027-01-01"
   },
   "reichenbachs": {
     "name": "Reichenbach's",
