@@ -5,9 +5,9 @@
     "last_attempt": "2027-01-02",
     "last_success": "2027-01-02",
     "last_price": 3.829,
-    "fail_streak": 0,
-    "last_error": null,
-    "last_fail_day": "2026-12-31"
+    "fail_streak": 1,
+    "last_error": "HTTPError: HTTP Error 503: Service Unavailable",
+    "last_fail_day": "2027-01-02"
   },
   "victory": {
     "name": "Victory Fuel",
